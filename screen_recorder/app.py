@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Screen Recorder - Interface Gráfica Principal
 """
@@ -10,7 +8,7 @@ import tkinter as tk
 from datetime import datetime
 from pathlib import Path
 from tkinter import messagebox, ttk
-from typing import Optional
+from typing import List, Optional
 
 from .area_selector import AreaSelector
 from .dialogs import CountdownWindow, SaveDialog
@@ -30,7 +28,7 @@ class ScreenRecorderGUI:
         self.root.minsize(450, 400)
 
         self.recorder = ScreenRecorder()
-        self.monitors = get_monitors()
+        self.monitors: List[MonitorInfo] = get_monitors()
 
         self.is_recording = False
         self.selected_area: Optional[RecordingArea] = None
@@ -43,7 +41,7 @@ class ScreenRecorderGUI:
         self._check_dependencies()
         self._create_widgets()
 
-        self.root.bind('<F9>', self._toggle_recording)
+        self.root.bind("<F9>", self._toggle_recording)
 
     def _save_window_position(self):
         """Salva a posição atual da janela"""
@@ -52,7 +50,7 @@ class ScreenRecorderGUI:
             self.root.winfo_x(),
             self.root.winfo_y(),
             self.root.winfo_width(),
-            self.root.winfo_height()
+            self.root.winfo_height(),
         )
 
     def _restore_window_position(self):
@@ -69,9 +67,7 @@ class ScreenRecorderGUI:
         if not self.recorder.ffmpeg_available:
             messagebox.showerror(
                 "FFmpeg não encontrado",
-                "FFmpeg não está instalado!\n\n"
-                "Instale com:\n"
-                "sudo apt install ffmpeg"
+                "FFmpeg não está instalado!\n\nInstale com:\nsudo apt install ffmpeg",
             )
 
     def _create_widgets(self):
@@ -79,11 +75,7 @@ class ScreenRecorderGUI:
         main_frame = ttk.Frame(self.root, padding="20")
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        title_label = ttk.Label(
-            main_frame,
-            text="Gravador de Tela",
-            font=("Helvetica", 18, "bold")
-        )
+        title_label = ttk.Label(main_frame, text="Gravador de Tela", font=("Helvetica", 18, "bold"))
         title_label.pack(pady=(0, 20))
 
         capture_frame = ttk.LabelFrame(main_frame, text="Modo de Captura", padding="10")
@@ -91,10 +83,7 @@ class ScreenRecorderGUI:
 
         self.capture_mode = tk.StringVar(value="fullscreen")
 
-        modes = [
-            ("Tela Inteira / Monitor", "fullscreen"),
-            ("Região Personalizada", "region")
-        ]
+        modes = [("Tela Inteira / Monitor", "fullscreen"), ("Região Personalizada", "region")]
 
         for text, value in modes:
             rb = ttk.Radiobutton(
@@ -102,7 +91,7 @@ class ScreenRecorderGUI:
                 text=text,
                 variable=self.capture_mode,
                 value=value,
-                command=self._on_mode_changed
+                command=self._on_mode_changed,
             )
             rb.pack(anchor=tk.W, pady=2)
 
@@ -126,24 +115,20 @@ class ScreenRecorderGUI:
             textvariable=self.monitor_var,
             values=monitor_names,
             state="readonly",
-            width=30
+            width=30,
         )
         self.monitor_combo.pack(side=tk.LEFT, padx=(10, 0), fill=tk.X, expand=True)
-        self.monitor_combo.bind('<<ComboboxSelected>>', self._on_monitor_changed)
+        self.monitor_combo.bind("<<ComboboxSelected>>", self._on_monitor_changed)
 
         self.select_region_btn = ttk.Button(
             capture_frame,
             text="Selecionar Região...",
             command=self._select_region,
-            state=tk.DISABLED
+            state=tk.DISABLED,
         )
         self.select_region_btn.pack(anchor=tk.W, pady=(10, 0))
 
-        self.area_label = ttk.Label(
-            capture_frame,
-            text="",
-            foreground="gray"
-        )
+        self.area_label = ttk.Label(capture_frame, text="", foreground="gray")
         self.area_label.pack(anchor=tk.W, pady=(5, 0))
 
         self._on_mode_changed()
@@ -157,13 +142,7 @@ class ScreenRecorderGUI:
         ttk.Label(fps_frame, text="FPS:").pack(side=tk.LEFT)
 
         self.fps_var = tk.IntVar(value=30)
-        fps_spinbox = ttk.Spinbox(
-            fps_frame,
-            from_=10,
-            to=60,
-            textvariable=self.fps_var,
-            width=5
-        )
+        fps_spinbox = ttk.Spinbox(fps_frame, from_=10, to=60, textvariable=self.fps_var, width=5)
         fps_spinbox.pack(side=tk.LEFT, padx=(10, 0))
 
         ttk.Label(fps_frame, text="(10-60)", foreground="gray").pack(side=tk.LEFT, padx=(5, 0))
@@ -175,7 +154,7 @@ class ScreenRecorderGUI:
         countdown_check = ttk.Checkbutton(
             countdown_frame,
             text="Countdown de 3 segundos antes de gravar",
-            variable=self.countdown_var
+            variable=self.countdown_var,
         )
         countdown_check.pack(anchor=tk.W)
 
@@ -183,49 +162,29 @@ class ScreenRecorderGUI:
         control_frame.pack(fill=tk.X, pady=(0, 15))
 
         self.record_btn = ttk.Button(
-            control_frame,
-            text="Gravar",
-            command=self._start_recording,
-            width=15
+            control_frame, text="Gravar", command=self._start_recording, width=15
         )
         self.record_btn.pack(side=tk.LEFT, padx=(0, 10))
 
         self.stop_btn = ttk.Button(
-            control_frame,
-            text="Parar",
-            command=self._stop_recording,
-            width=15,
-            state=tk.DISABLED
+            control_frame, text="Parar", command=self._stop_recording, width=15, state=tk.DISABLED
         )
         self.stop_btn.pack(side=tk.LEFT)
 
-        self.recording_indicator = ttk.Label(
-            main_frame,
-            text="",
-            font=("Helvetica", 12)
-        )
+        self.recording_indicator = ttk.Label(main_frame, text="", font=("Helvetica", 12))
         self.recording_indicator.pack(pady=(0, 10))
 
-        self.timer_label = ttk.Label(
-            main_frame,
-            text="00:00:00",
-            font=("Courier", 24, "bold")
-        )
+        self.timer_label = ttk.Label(main_frame, text="00:00:00", font=("Courier", 24, "bold"))
         self.timer_label.pack(pady=(0, 15))
 
         self.status_label = ttk.Label(
-            main_frame,
-            text="Pressione F9 para iniciar/parar gravação",
-            foreground="gray"
+            main_frame, text="Pressione F9 para iniciar/parar gravação", foreground="gray"
         )
         self.status_label.pack()
 
-        ttk.Label(
-            main_frame,
-            text="Atalho: F9",
-            font=("Helvetica", 10),
-            foreground="blue"
-        ).pack(side=tk.BOTTOM)
+        ttk.Label(main_frame, text="Atalho: F9", font=("Helvetica", 10), foreground="blue").pack(
+            side=tk.BOTTOM
+        )
 
     def _on_mode_changed(self, event=None):
         """Callback quando o modo de captura muda"""
@@ -257,7 +216,7 @@ class ScreenRecorderGUI:
     def _get_selected_monitor(self) -> Optional[MonitorInfo]:
         """Retorna o monitor selecionado"""
         selected = self.monitor_var.get()
-        for i, m in enumerate(self.monitors):
+        for m in self.monitors:
             name = f"{m.name} ({m.width}x{m.height})" + (" *" if m.is_primary else "")
             if name == selected:
                 return m
@@ -278,10 +237,7 @@ class ScreenRecorderGUI:
 
             if area:
                 self.selected_area = RecordingArea(
-                    x=area.x,
-                    y=area.y,
-                    width=area.width,
-                    height=area.height
+                    x=area.x, y=area.y, width=area.width, height=area.height
                 )
                 self.area_label.config(
                     text=f"Área: {area.width}x{area.height} em ({area.x}, {area.y})"
@@ -315,10 +271,7 @@ class ScreenRecorderGUI:
             monitor = self._get_selected_monitor()
             if monitor:
                 area = RecordingArea(
-                    x=monitor.x,
-                    y=monitor.y,
-                    width=monitor.width,
-                    height=monitor.height
+                    x=monitor.x, y=monitor.y, width=monitor.width, height=monitor.height
                 )
             else:
                 screen_w, screen_h = self.recorder.get_screen_size()
@@ -388,7 +341,7 @@ class ScreenRecorderGUI:
     def _show_save_dialog(self, temp_path: str, duration: str):
         """Mostra o diálogo de salvamento"""
         default_name = f"gravacao_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        default_dir = get_xdg_user_dir('DOWNLOAD') or Path.home()
+        default_dir = get_xdg_user_dir("DOWNLOAD") or Path.home()
 
         dialog = SaveDialog(self.root, default_name, default_dir, duration)
         result = dialog.show()
@@ -398,16 +351,14 @@ class ScreenRecorderGUI:
             self.root.update()
 
             success, message = self.recorder.save_recording(
-                temp_path,
-                result['path'],
-                result['format']
+                temp_path, result["path"], result["format"]
             )
 
             if success:
                 self._update_status(f"Salvo: {result['path']}")
 
-                if result.get('open_folder'):
-                    folder = str(Path(result['path']).parent)
+                if result.get("open_folder"):
+                    folder = str(Path(result["path"]).parent)
                     os.system(f'xdg-open "{folder}" &')
 
                 messagebox.showinfo("Sucesso", f"Gravação salva em:\n{result['path']}")

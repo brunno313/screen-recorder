@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Area Selector - Seletor de área de gravação
 Janela transparente para selecionar região da tela
@@ -17,7 +15,7 @@ from .monitors import MonitorInfo, SelectedArea, get_monitors
 def _check_slop() -> bool:
     """Verifica se slop está instalado"""
     try:
-        result = subprocess.run(['which', 'slop'], capture_output=True, text=True)
+        result = subprocess.run(["which", "slop"], capture_output=True, text=True)
         return result.returncode == 0
     except Exception:
         return False
@@ -27,9 +25,9 @@ def select_area_with_slop() -> Optional[SelectedArea]:
     """Usa slop para seleção de área (transparente nativo)"""
     try:
         result = subprocess.run(
-            ['slop', '-f', '%x %y %w %h', '-b', '3', '-c', '0,1,0,0.4'],
+            ["slop", "-f", "%x %y %w %h", "-b", "3", "-c", "0,1,0,0.4"],
             capture_output=True,
-            text=True
+            text=True,
         )
 
         if result.returncode == 0 and result.stdout.strip():
@@ -69,11 +67,9 @@ class AreaSelectorDialog:
         main_frame = ttk.Frame(self.dialog, padding="15")
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        ttk.Label(
-            main_frame,
-            text="Definir Área de Gravação",
-            font=("Helvetica", 12, "bold")
-        ).pack(pady=(0, 15))
+        ttk.Label(main_frame, text="Definir Área de Gravação", font=("Helvetica", 12, "bold")).pack(
+            pady=(0, 15)
+        )
 
         info_frame = ttk.LabelFrame(main_frame, text="Dica", padding="10")
         info_frame.pack(fill=tk.X, pady=(0, 15))
@@ -82,7 +78,7 @@ class AreaSelectorDialog:
             info_frame,
             text="Para seleção visual com o mouse, instale 'slop':\nsudo apt install slop",
             foreground="gray",
-            font=("Helvetica", 9)
+            font=("Helvetica", 9),
         ).pack()
 
         preset_frame = ttk.LabelFrame(main_frame, text="Presets de Monitor", padding="10")
@@ -96,7 +92,7 @@ class AreaSelectorDialog:
             btn = ttk.Button(
                 preset_frame,
                 text=btn_text,
-                command=lambda mon=m: self._set_from_monitor(mon)
+                command=lambda mon=m: self._set_from_monitor(mon),  # type: ignore[misc]
             )
             btn.pack(fill=tk.X, pady=2)
 
@@ -108,32 +104,44 @@ class AreaSelectorDialog:
 
         ttk.Label(coords_frame, text="X:").grid(row=0, column=0, padx=5, pady=5)
         self.x_var = tk.StringVar(value="0")
-        ttk.Entry(coords_frame, textvariable=self.x_var, width=8).grid(row=0, column=1, padx=5, pady=5)
+        ttk.Entry(coords_frame, textvariable=self.x_var, width=8).grid(
+            row=0, column=1, padx=5, pady=5
+        )
 
         ttk.Label(coords_frame, text="Y:").grid(row=0, column=2, padx=5, pady=5)
         self.y_var = tk.StringVar(value="0")
-        ttk.Entry(coords_frame, textvariable=self.y_var, width=8).grid(row=0, column=3, padx=5, pady=5)
+        ttk.Entry(coords_frame, textvariable=self.y_var, width=8).grid(
+            row=0, column=3, padx=5, pady=5
+        )
 
         ttk.Label(coords_frame, text="Largura:").grid(row=1, column=0, padx=5, pady=5)
         self.w_var = tk.StringVar(value="800")
-        ttk.Entry(coords_frame, textvariable=self.w_var, width=8).grid(row=1, column=1, padx=5, pady=5)
+        ttk.Entry(coords_frame, textvariable=self.w_var, width=8).grid(
+            row=1, column=1, padx=5, pady=5
+        )
 
         ttk.Label(coords_frame, text="Altura:").grid(row=1, column=2, padx=5, pady=5)
         self.h_var = tk.StringVar(value="600")
-        ttk.Entry(coords_frame, textvariable=self.h_var, width=8).grid(row=1, column=3, padx=5, pady=5)
+        ttk.Entry(coords_frame, textvariable=self.h_var, width=8).grid(
+            row=1, column=3, padx=5, pady=5
+        )
 
-        primary = next((m for m in self.monitors if m.is_primary), self.monitors[0] if self.monitors else None)
+        primary = next(
+            (m for m in self.monitors if m.is_primary), self.monitors[0] if self.monitors else None
+        )
         if primary:
             self._set_from_monitor(primary)
 
         btn_frame = ttk.Frame(main_frame)
         btn_frame.pack(fill=tk.X)
 
-        ttk.Button(btn_frame, text="Cancelar", command=self._on_cancel).pack(side=tk.RIGHT, padx=(5, 0))
+        ttk.Button(btn_frame, text="Cancelar", command=self._on_cancel).pack(
+            side=tk.RIGHT, padx=(5, 0)
+        )
         ttk.Button(btn_frame, text="Confirmar", command=self._on_confirm).pack(side=tk.RIGHT)
 
-        self.dialog.bind('<Escape>', lambda e: self._on_cancel())
-        self.dialog.bind('<Return>', lambda e: self._on_confirm())
+        self.dialog.bind("<Escape>", lambda e: self._on_cancel())
+        self.dialog.bind("<Return>", lambda e: self._on_confirm())
 
         self.dialog.wait_window()
         return self.result

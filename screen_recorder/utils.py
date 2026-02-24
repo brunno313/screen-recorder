@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Utilitários do Screen Recorder
 """
@@ -24,10 +22,10 @@ def get_xdg_user_dir(dir_type: str) -> Optional[Path]:
     if user_dirs_file.exists():
         try:
             content = user_dirs_file.read_text()
-            for line in content.split('\n'):
-                if line.startswith(f'XDG_{dir_type}_DIR='):
-                    path_str = line.split('=', 1)[1].strip().strip('"')
-                    path_str = path_str.replace('$HOME', str(Path.home()))
+            for line in content.split("\n"):
+                if line.startswith(f"XDG_{dir_type}_DIR="):
+                    path_str = line.split("=", 1)[1].strip().strip('"')
+                    path_str = path_str.replace("$HOME", str(Path.home()))
                     path = Path(path_str)
                     if path.exists():
                         return path
@@ -35,10 +33,10 @@ def get_xdg_user_dir(dir_type: str) -> Optional[Path]:
             pass
 
     fallbacks = {
-        'VIDEOS': ['Videos', 'Vídeos', 'videos'],
-        'DOWNLOAD': ['Downloads', 'downloads'],
-        'DOCUMENTS': ['Documents', 'Documentos', 'documents'],
-        'PICTURES': ['Pictures', 'Imagens', 'pictures'],
+        "VIDEOS": ["Videos", "Vídeos", "videos"],
+        "DOWNLOAD": ["Downloads", "downloads"],
+        "DOCUMENTS": ["Documents", "Documentos", "documents"],
+        "PICTURES": ["Pictures", "Imagens", "pictures"],
     }
 
     for name in fallbacks.get(dir_type, []):

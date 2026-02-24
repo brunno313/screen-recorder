@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-
 """
 Diálogos do Screen Recorder
 SaveDialog e CountdownWindow
 """
 
-import os
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -23,16 +20,16 @@ class SaveDialog:
         ("mp4", "MP4 - Vídeo (melhor qualidade)", "Formato de vídeo universal, melhor qualidade"),
     ]
 
-    MEDIA_EXTENSIONS = {'.mp4', '.webm', '.gif', '.mkv', '.avi', '.mov'}
+    MEDIA_EXTENSIONS = {".mp4", ".webm", ".gif", ".mkv", ".avi", ".mov"}
 
     def __init__(self, parent, default_name: str, default_dir: Path, recording_duration: str = ""):
         self.parent = parent
         self.result: Optional[dict] = None
         self.recording_duration = recording_duration
 
-        self.videos_dir = get_xdg_user_dir('VIDEOS')
-        self.downloads_dir = get_xdg_user_dir('DOWNLOAD')
-        self.documents_dir = get_xdg_user_dir('DOCUMENTS')
+        self.videos_dir = get_xdg_user_dir("VIDEOS")
+        self.downloads_dir = get_xdg_user_dir("DOWNLOAD")
+        self.documents_dir = get_xdg_user_dir("DOCUMENTS")
 
         self.default_dir = self.downloads_dir if self.downloads_dir else default_dir
 
@@ -59,17 +56,13 @@ class SaveDialog:
         title_frame = ttk.Frame(main_frame)
         title_frame.pack(fill=tk.X, pady=(0, 10))
 
-        ttk.Label(
-            title_frame,
-            text="Salvar Gravação",
-            font=("Helvetica", 14, "bold")
-        ).pack(side=tk.LEFT)
+        ttk.Label(title_frame, text="Salvar Gravação", font=("Helvetica", 14, "bold")).pack(
+            side=tk.LEFT
+        )
 
         if self.recording_duration:
             ttk.Label(
-                title_frame,
-                text=f"Duração: {self.recording_duration}",
-                foreground="gray"
+                title_frame, text=f"Duração: {self.recording_duration}", foreground="gray"
             ).pack(side=tk.RIGHT)
 
         location_frame = ttk.LabelFrame(main_frame, text="Salvar em", padding="10")
@@ -90,8 +83,8 @@ class SaveDialog:
                 btn = ttk.Button(
                     shortcuts_frame,
                     text=label,
-                    command=lambda p=path: self._set_directory(p),
-                    width=12
+                    command=lambda p=path: self._set_directory(p),  # type: ignore[misc]
+                    width=12,
                 )
                 btn.pack(side=tk.LEFT, padx=(0, 5))
 
@@ -102,16 +95,12 @@ class SaveDialog:
         self.dir_entry = ttk.Entry(dir_frame, textvariable=self.dir_var)
         self.dir_entry.pack(side=tk.LEFT, fill=tk.X, expand=True)
 
-        ttk.Button(
-            dir_frame,
-            text="Procurar...",
-            command=self._browse_directory
-        ).pack(side=tk.LEFT, padx=(5, 0))
+        ttk.Button(dir_frame, text="Procurar...", command=self._browse_directory).pack(
+            side=tk.LEFT, padx=(5, 0)
+        )
 
         files_frame = ttk.LabelFrame(
-            main_frame,
-            text="Arquivos existentes (clique para usar o nome)",
-            padding="10"
+            main_frame, text="Arquivos existentes (clique para usar o nome)", padding="10"
         )
         files_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 10))
 
@@ -126,15 +115,15 @@ class SaveDialog:
             yscrollcommand=scrollbar.set,
             font=("Helvetica", 10),
             selectmode=tk.SINGLE,
-            height=8
+            height=8,
         )
         self.files_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         scrollbar.config(command=self.files_listbox.yview)
 
-        self.files_listbox.bind('<<ListboxSelect>>', self._on_file_selected)
-        self.files_listbox.bind('<Double-Button-1>', self._on_file_double_click)
+        self.files_listbox.bind("<<ListboxSelect>>", self._on_file_selected)
+        self.files_listbox.bind("<Double-Button-1>", self._on_file_double_click)
 
-        self.dir_var.trace_add('write', lambda *args: self._update_files_list())
+        self.dir_var.trace_add("write", lambda *args: self._update_files_list())
         self._update_files_list()
 
         name_frame = ttk.LabelFrame(main_frame, text="Nome do arquivo", padding="10")
@@ -153,13 +142,13 @@ class SaveDialog:
         formats_container = ttk.Frame(format_frame)
         formats_container.pack(fill=tk.X)
 
-        for fmt, label, desc in self.FORMATS:
+        for fmt, label, _desc in self.FORMATS:
             rb = ttk.Radiobutton(
                 formats_container,
                 text=label,
                 variable=self.format_var,
                 value=fmt,
-                command=self._update_preview
+                command=self._update_preview,
             )
             rb.pack(side=tk.LEFT, padx=(0, 15))
 
@@ -169,7 +158,7 @@ class SaveDialog:
         self.preview_label = ttk.Label(preview_frame, text="", foreground="gray")
         self.preview_label.pack(fill=tk.X)
 
-        self.name_var.trace_add('write', lambda *args: self._update_preview())
+        self.name_var.trace_add("write", lambda *args: self._update_preview())
         self._update_preview()
 
         options_frame = ttk.Frame(main_frame)
@@ -177,28 +166,20 @@ class SaveDialog:
 
         self.open_folder_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(
-            options_frame,
-            text="Abrir pasta após salvar",
-            variable=self.open_folder_var
+            options_frame, text="Abrir pasta após salvar", variable=self.open_folder_var
         ).pack(anchor=tk.W)
 
         btn_frame = ttk.Frame(main_frame)
         btn_frame.pack(fill=tk.X)
 
-        ttk.Button(
-            btn_frame,
-            text="Cancelar",
-            command=self._on_cancel
-        ).pack(side=tk.RIGHT, padx=(5, 0))
+        ttk.Button(btn_frame, text="Cancelar", command=self._on_cancel).pack(
+            side=tk.RIGHT, padx=(5, 0)
+        )
 
-        ttk.Button(
-            btn_frame,
-            text="Salvar",
-            command=self._on_save
-        ).pack(side=tk.RIGHT)
+        ttk.Button(btn_frame, text="Salvar", command=self._on_save).pack(side=tk.RIGHT)
 
-        self.dialog.bind('<Escape>', lambda e: self._on_cancel())
-        self.dialog.bind('<Return>', lambda e: self._on_save())
+        self.dialog.bind("<Escape>", lambda e: self._on_cancel())
+        self.dialog.bind("<Return>", lambda e: self._on_save())
 
     def _set_directory(self, path: Path):
         """Define o diretório de destino"""
@@ -207,9 +188,7 @@ class SaveDialog:
     def _browse_directory(self):
         """Abre diálogo para selecionar pasta"""
         directory = filedialog.askdirectory(
-            parent=self.dialog,
-            initialdir=self.dir_var.get(),
-            title="Selecionar pasta de destino"
+            parent=self.dialog, initialdir=self.dir_var.get(), title="Selecionar pasta de destino"
         )
         if directory:
             self.dir_var.set(directory)
@@ -270,11 +249,11 @@ class SaveDialog:
 
         file_path = Path(filename)
         name_without_ext = file_path.stem
-        ext = file_path.suffix.lower().lstrip('.')
+        ext = file_path.suffix.lower().lstrip(".")
 
         self.name_var.set(name_without_ext)
 
-        if ext in ['mp4', 'gif']:
+        if ext in ["mp4", "gif"]:
             self.format_var.set(ext)
             self._update_preview()
 
@@ -285,7 +264,7 @@ class SaveDialog:
         fmt = self.format_var.get()
 
         if name and directory:
-            if not name.endswith(f'.{fmt}'):
+            if not name.endswith(f".{fmt}"):
                 name = f"{name}.{fmt}"
             full_path = Path(directory) / name
             self.preview_label.config(text=str(full_path))
@@ -311,7 +290,7 @@ class SaveDialog:
             messagebox.showwarning("Aviso", "A pasta selecionada não existe", parent=self.dialog)
             return
 
-        if not name.endswith(f'.{fmt}'):
+        if not name.endswith(f".{fmt}"):
             name = f"{name}.{fmt}"
 
         full_path = dir_path / name
@@ -320,14 +299,14 @@ class SaveDialog:
             if not messagebox.askyesno(
                 "Arquivo existe",
                 f"O arquivo '{name}' já existe.\nDeseja substituí-lo?",
-                parent=self.dialog
+                parent=self.dialog,
             ):
                 return
 
         self.result = {
-            'path': str(full_path),
-            'format': fmt,
-            'open_folder': self.open_folder_var.get()
+            "path": str(full_path),
+            "format": fmt,
+            "open_folder": self.open_folder_var.get(),
         }
         self.dialog.destroy()
 
@@ -349,54 +328,55 @@ class CountdownWindow:
         self.parent = parent
         self.seconds = seconds
         self.cancelled = False
-        self.window = None
+        self.window: Optional[tk.Toplevel] = None
 
     def show(self) -> bool:
         """
         Mostra countdown e retorna True se completou
         """
-        self.window = tk.Toplevel(self.parent)
-        self.window.title("Iniciando...")
-        self.window.geometry("200x150")
-        self.window.resizable(False, False)
-        self.window.attributes('-topmost', True)
-        self.window.overrideredirect(True)
+        window = tk.Toplevel(self.parent)
+        self.window = window
+        window.title("Iniciando...")
+        window.geometry("200x150")
+        window.resizable(False, False)
+        window.attributes("-topmost", True)
+        window.overrideredirect(True)
 
-        self.window.update_idletasks()
-        x = (self.window.winfo_screenwidth() - 200) // 2
-        y = (self.window.winfo_screenheight() - 150) // 2
-        self.window.geometry(f"+{x}+{y}")
+        window.update_idletasks()
+        x = (window.winfo_screenwidth() - 200) // 2
+        y = (window.winfo_screenheight() - 150) // 2
+        window.geometry(f"+{x}+{y}")
 
-        self.window.configure(bg='#2d2d2d')
+        window.configure(bg="#2d2d2d")
 
         self.label = tk.Label(
-            self.window,
+            window,
             text=str(self.seconds),
-            font=('Helvetica', 60, 'bold'),
-            fg='#00ff00',
-            bg='#2d2d2d'
+            font=("Helvetica", 60, "bold"),
+            fg="#00ff00",
+            bg="#2d2d2d",
         )
         self.label.pack(expand=True)
 
         tk.Label(
-            self.window,
+            window,
             text="Pressione ESC para cancelar",
-            font=('Helvetica', 10),
-            fg='gray',
-            bg='#2d2d2d'
+            font=("Helvetica", 10),
+            fg="gray",
+            bg="#2d2d2d",
         ).pack(pady=(0, 10))
 
-        self.window.bind('<Escape>', self._cancel)
-        self.window.focus_force()
+        window.bind("<Escape>", self._cancel)
+        window.focus_force()
 
         self._countdown()
 
-        self.window.wait_window()
+        window.wait_window()
         return not self.cancelled
 
     def _countdown(self):
         """Executa o countdown"""
-        if self.cancelled:
+        if self.cancelled or self.window is None:
             return
 
         if self.seconds > 0:
@@ -409,4 +389,5 @@ class CountdownWindow:
     def _cancel(self, event=None):
         """Cancela o countdown"""
         self.cancelled = True
-        self.window.destroy()
+        if self.window is not None:
+            self.window.destroy()
